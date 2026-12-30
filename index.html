@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品質検証ワークスペース</title>
+<style>
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#202d3d;--muted:#566579;--line:#dce2e9;--navy:#193554;--blue:#285f94;--pale:#eaf2fa;--radius:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Meiryo",sans-serif;font-size:14px;line-height:1.65}
+header{background:var(--navy);color:white;padding:23px max(24px,calc((100vw - 1600px)/2));border-bottom:4px solid #507da5}
+.brand{font-size:11px;letter-spacing:.14em;color:#c6d8e9;font-weight:700}
+h1{font-size:clamp(23px,3vw,32px);margin:2px 0;font-weight:700;letter-spacing:.02em}
+header p{margin:0;color:#d4e2ef;font-size:13px}
+main{max-width:1648px;margin:auto;padding:24px}
+.steps{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.step{flex:1;min-width:180px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-weight:650;color:var(--navy)}
+.num{display:inline-grid;place-items:center;background:var(--navy);color:white;border-radius:50%;width:25px;height:25px;font-size:13px;margin-right:7px}
+.layout{display:grid;grid-template-columns:minmax(260px, .95fr) minmax(380px,1.45fr) minmax(260px,.95fr);align-items:start;gap:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}
+h2{font-size:19px;color:var(--navy);margin:0 0 12px}
+h3{font-size:15px;margin:0 0 6px;color:var(--navy)}
+p{margin:0 0 10px}
+.muted,.note{color:var(--muted);font-size:12px}
+.note{background:#f4f6f8;border-radius:7px;padding:9px 11px;margin-bottom:13px}
+.samples{display:grid;gap:7px;margin:8px 0 19px}
+button{font:inherit;cursor:pointer;border:1px solid #b9c9d9;background:white;color:var(--navy);border-radius:7px;padding:9px 12px;font-weight:600;line-height:1.4}
+button:hover{background:var(--pale)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #659bd0;outline-offset:2px}
+button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button.primary:hover{background:var(--navy)}
+button:disabled{opacity:.55;cursor:default}
+.samples button{text-align:left;font-size:13px}
+label{display:block;font-weight:650;margin:12px 0 5px}
+input,textarea{width:100%;border:1px solid #c6d0dc;border-radius:7px;padding:9px 10px;font:inherit;color:var(--ink);background:#fff}
+textarea{resize:vertical;min-height:85px}
+.full{width:100%;margin-top:12px}
+.card{border:1px solid var(--line);border-left:3px solid #7596b5;border-radius:8px;padding:12px 13px;margin-top:10px;background:#fff}
+.card h3{display:flex;align-items:baseline;gap:8px}
+.index{font-size:11px;color:var(--blue);font-weight:750;letter-spacing:.04em}
+ul{margin:4px 0 0;padding-left:20px}
+li{margin:3px 0;overflow-wrap:anywhere}
+.card:last-child{border-left-color:#a07b3c;background:#fffcf6}
+.actions{display:grid;gap:7px;margin-top:12px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.history{display:grid;gap:8px}
+.entry{border:1px solid var(--line);border-radius:8px;padding:9px;display:flex;gap:6px;align-items:center}
+.entry .restore{flex:1;text-align:left;min-width:0;border:0;padding:4px;background:transparent;overflow-wrap:anywhere}
+.entry small{display:block;color:var(--muted);font-weight:400}
+.entry .delete{font-size:12px;padding:5px 7px;color:#8a3939;border-color:#dfcaca}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:10px 18px;border-radius:8px;box-shadow:0 4px 16px #172c4630;z-index:5;max-width:90vw}
+.status{font-size:12px;color:var(--muted);margin-top:8px}
+.extract{border:1px solid var(--line);border-radius:8px;background:#f7f9fb;padding:10px;margin:0 0 16px}
+.extract summary{cursor:pointer;font-weight:650;color:var(--navy)}
+.extract textarea{margin-top:8px;min-height:110px}
+.extract-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.extract-actions button{font-size:12px;padding:7px 9px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.extract-status{font-size:12px;color:var(--blue);margin-top:7px}
+footer{padding:18px 0;color:var(--muted);font-size:12px}
+footer a{color:var(--blue);text-underline-offset:3px}
+.checklist{list-style:none;padding:0}
+.checklist label{display:flex;align-items:flex-start;gap:8px;font-weight:400;margin:5px 0}
+.checklist input{width:auto;margin-top:6px;accent-color:var(--blue)}
+@media(max-width:1100px){.layout{grid-template-columns:minmax(260px,1fr) minmax(350px,1.4fr)}.log{grid-column:1/-1}}
+@media(max-width:700px){main{padding:14px}.layout{display:flex;flex-direction:column}.panel{width:100%;padding:15px}.steps{gap:6px}.step{min-width:100%;padding:7px 10px}header{padding:17px 15px}}
+</style>
+</head>
+<body>
+<header><div class="brand">QUALITY ENGINEERING</div><h1>品質検証ワークスペース</h1><p>不良原因の仮説を整理し、反証・確認実験・検証履歴につなげる</p></header>
+<main>
+<nav class="steps" aria-label="作業ステップ">
+<div class="step"><span class="num">1</span>問題と仮説の入力</div>
+<div class="step"><span class="num">2</span>反証と実験案の確認</div>
+<div class="step"><span class="num">3</span>検証ログの保存・再利用</div>
+</nav>
+<div class="layout">
+<section class="panel">
+<h2>1. 問題と仮説</h2>
+<div class="muted">サンプルケースで試す</div>
+<div class="samples">
+<button type="button" data-sample="0">01　樹脂成形：製品Aのボス部ヒケ</button>
+<button type="button" data-sample="1">02　樹脂成形：製品Bのバリ</button>
+</div>
+<details class="extract">
+<summary>既存メモ・報告書から抽出</summary>
+<label for="sourceMemo">既存の日報・不具合メモ・報告書を貼り付け</label>
+<textarea id="sourceMemo" rows="5" placeholder="件名、仮説、観察結果などをそのまま貼り付け"></textarea>
+<div class="extract-actions">
+<button type="button" id="memoExample">メモ例を入れる</button>
+<button type="button" id="extractMemo">入力欄に抽出して反映</button>
+</div>
+<p class="hint">抽出案で対象・仮説・事実の入力欄を上書きします。処理はブラウザ内で行います。</p>
+<div id="extractStatus" class="extract-status" role="status"></div>
+</details>
+<label for="problem">対象・不良事象</label>
+<input id="problem" placeholder="例：製品Aのボス部ヒケ">
+<label for="hypothesis">今の有力な仮説</label>
+<textarea id="hypothesis" rows="3" placeholder="例：材料ロットの違いが収縮に影響している"></textarea>
+<p class="hint">※仮説がまだない場合は空欄のままでOKです。</p>
+<label for="facts">分かっている事実</label>
+<textarea id="facts" rows="6" placeholder="箇条書きで入力"></textarea>
+<button class="primary full" id="analyze">仮説を検証・反証する</button>
+<div class="status" id="status" aria-live="polite"></div>
+</section>
+<section class="panel" aria-label="分析結果">
+<h2>2. 反証・交絡チェックと実験案</h2>
+<p class="note">※試作版です。分析・抽出はブラウザ内のローカルルールで実行します。履歴はこのブラウザの localStorage に保存され、入力内容の外部送信は行いません。</p>
+<div id="results"></div>
+</section>
+<section class="panel log">
+<h2>3. 検証ログ</h2>
+<label for="resultMemo">検証結果メモ</label>
+<textarea id="resultMemo" rows="3" placeholder="比較条件、測定結果、残った疑問"></textarea>
+<label for="actionMemo">採用した対策と効果指標</label>
+<textarea id="actionMemo" rows="3" placeholder="例：保圧時間＋1秒 → 2週間後の不良率1.0%"></textarea>
+<label for="conditions">次回再利用する際の適用条件</label>
+<textarea id="conditions" rows="3" placeholder="例：2号機・ABS材・夏場のみ"></textarea>
+<div class="actions">
+<button class="primary" id="save">ブラウザに保存（履歴に追加）</button>
+<button id="export">JSONで書き出し</button>
+<button id="copy">報告書用にテキストコピー</button>
+</div>
+<hr>
+<h3>保存済み履歴</h3>
+<p class="muted">選択すると入力・分析・ログを復元します。</p>
+<div id="history" class="history"></div>
+</section>
+</div>
+<footer>
+<p>実験・対策は社内承認を得たうえで、現場の承認済み条件内で実施してください。</p>
+<a id="feedbackLink" href="#">フィードバック</a>
+<span id="feedbackStatus" role="status"></span>
+</footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+// ケースを追加する際は入力例と分析ルールを拡張する。
+const samples = [
+ {problem:'製品Aのボス部ヒケ',hypothesis:'材料ロットの切替による収縮特性の変化がヒケに影響している。',facts:'・材料ロット切替直後から不良率が1.2%→4.5%に上昇\n・不良は製品Aのボス部に集中\n・成形条件の設定値は変更していない'},
+ {problem:'製品Bのバリ',hypothesis:'2号機の型締め状態のばらつきがバリに影響している。',facts:'・2号機のみでバリが発生\n・金型清掃直後は改善したが再発\n・他号機では同様の発生を確認していない'}
+];
+const fields = ['problem','hypothesis','facts','resultMemo','actionMemo','conditions'];
+// 公開時に社内フォーム等の URL に差し替える。
+const feedbackUrl = '#';
+const unsetHypothesis = '未設定（事実整理から開始）';
+const exampleMemo = '件名：製品Aのボス部ヒケ\n・材料ロット切替直後から不良率が1.2%→4.5%に上昇\n・成形条件の設定値は変更していない\n仮説：材料ロットの違いが収縮に影響した可能性がある。';
+const el = id => document.getElementById(id);
+const value = id => el(id).value.trim();
+let analysis = null, analyzedInput = '', records = [], toastTimer;
+const storageKey = 'quality-verification-log-v1';
+function notify(message){
+ const box=el('toast'); box.textContent=message; box.hidden=false;
+ clearTimeout(toastTimer); toastTimer=setTimeout(()=>box.hidden=true,3200);
+}
+// メモの見出しと推測表現を手掛かりに抽出案を作る。必ず人が確認する。
+function extractForm(text){
+ const lines=text.split(/\r?\n/).map(s=>s.trim().replace(/^[・●■◆\-*]+\s*/,'')).filter(Boolean);
+ const titleLabel=/^(?:件名|対象・不良事象|対象|事象|不良事象|不良)\s*[:：]\s*/;
+ const hypothesisLabel=/^(?:今の有力な仮説|仮説|推定原因|推定|原因|可能性)\s*[:：]\s*/;
+ const hypothesisWords=/仮説|推定|と思われる|と考えられる|可能性|原因は|原因と/;
+ const titleIndex=lines.findIndex(s=>titleLabel.test(s));
+ const fallback=lines.findIndex(s=>!hypothesisLabel.test(s)&&!hypothesisWords.test(s)&&!/^\d+[.．]/.test(s));
+ const chosen=titleIndex>=0?titleIndex:fallback;
+ const hypotheses=[], facts=[];
+ lines.forEach((line,i)=>{
+  if(i===chosen)return;
+  // 同じ行にある観察文と推測文も文単位で分ける。
+  const sentences=line.match(/[^。！？]+[。！？]?/g)||[];
+  sentences.forEach(s=>{
+   s=s.trim();if(!s)return;
+   if(hypothesisLabel.test(s)||hypothesisWords.test(s))hypotheses.push(s.replace(hypothesisLabel,''));
+   else facts.push(s.replace(/^(?:事実|観察結果|確認結果)\s*[:：]\s*/,''));
+  });
+ });
+ return {problem:chosen>=0?lines[chosen].replace(titleLabel,'' ):'',
+  hypothesis:hypotheses.join('\n'),facts:facts.filter(Boolean).map(s=>'・'+s).join('\n')};
+}
+// 入力された事実と仮説の語句から比較案を選ぶ。因果関係は推定しない。
+function mockAnalyze(input){
+ const facts=input.facts.split(/\n/).map(s=>s.replace(/^[\s・●\-＊*]+/,'').trim()).filter(Boolean);
+ const hasHypothesis=Boolean(input.hypothesis.trim());
+ // 事実が1行以下なら、実験案より記録の収集を優先する。
+ if(facts.length<=1){
+  return [
+   {title:'現在分かっている事実の整理',items:facts.length?facts:['事実はまだ入力されていません。']},
+   {title:hasHypothesis?'仮説の確認状況':'仮説のたたき台（切り口候補）',items:hasHypothesis?['入力仮説「'+input.hypothesis+'」は未検証です。事実を補ってから比較します。']:['設備・条件の変化','材料・ロットの違い','金型・治具の状態','測定・作業手順のズレ']},
+   {title:'最初に集める記録・確認ポイント',intro:'まずは事実（いつ・どこで・どれだけ・どの設備／ロットか）を補うことを優先してください。',checklist:true,items:['発生日時・工程を確認する','設備番号・材料ロットを確認する','不良数と検査数を確認する','良品時の記録を確認する']},
+   {title:'最小限の確認実験案',items:['実験はまだ開始せず、日報・検査記録・設備履歴を集める。','同じ期間の良品時と不良時の記録を並べて比較できる状態にする。']},
+   {title:'判断の保留ライン',items:['発生条件と比較対象の記録がそろうまで、原因の判断を保留する。']}
+  ];
+ }
+ if(!hasHypothesis){
+  return [
+   {title:'現在分かっている事実の整理',items:facts},
+   {title:'仮説のたたき台（切り口候補）',items:['設備・条件の変化','材料・ロットの違い','金型・治具の状態','測定・作業手順のズレ']},
+   {title:'最初に集める記録・確認ポイント',items:['発生日時・工程・設備番号・材料ロット','良品時と不良時の不良数・検査数','設備実測値と検査・作業手順の変更履歴']},
+   {title:'最小限の確認実験案',items:['まず日報・検査記録・設備履歴から良品時と不良時の条件を比較する。','記録で差が見つかったら、比較可能な条件と不足情報を整理する。']},
+   {title:'判断の保留ライン',items:['事実と比較条件を確認し、仮説を設定できるまで原因の判断を保留する。']}
+  ];
+ }
+ const combined=input.problem+' '+input.hypothesis+' '+input.facts;
+ const kind=/バリ|ばり|型締/.test(combined)?'flash':/ヒケ|ひけ|収縮/.test(combined)?'sink':'general';
+ const rules={
+  sink:{
+   alternatives:['ロット切替と同時に、乾燥状態・材料水分・金型温度・周囲湿度が変化していないか。','保圧の実測値やクッション量、冷却時間の変動でもヒケは説明できる。設定値が同じでも実測値は確認が必要。'],
+   unknown:['切替前後のロット番号、乾燥履歴と水分測定値','金型温度・保圧・クッション量の実測推移','同一条件でのロット別のヒケ率と検査数'],
+   experiment:['通常生産の記録から旧・新ロットの同一金型・同一条件の検査数とヒケ数を比較する。','承認済みの切替機会に乾燥状態と実測温度をそろえ、ロット別に同数の連続品を評価する。可能なら順序を入れ替えて再確認する。'],
+   hold:['ロット差が再現し、乾燥・温度・保圧の差で説明できないことを確認するまで原因の確定は保留する。','ロット差が消える場合は材料ロット仮説を見直す。']
+  },
+  flash:{
+   alternatives:['2号機固有の型締め実測値、平行度、射出圧力の差が交絡していないか。','清掃後の再発は、合わせ面の状態や付着物、温度変化でも説明できる。'],
+   unknown:['号機別の型締め・射出圧力の実測履歴','バリ位置と金型合わせ面の状態','清掃後のショット数とバリ率の推移'],
+   experiment:['通常生産中の号機別記録で、同じ金型・材料・条件に近い区間のバリ率と実測値を比較する。','2号機で清掃後のショット数とバリ位置を記録し、再発時の実測値を良品区間と比較する。'],
+   hold:['号機差と金型状態の影響を切り分け、実測値の変化とバリ発生の対応が再現するまで保留する。','差が再現しなければ型締め仮説を再検討する。']
+  },
+  general:{
+   alternatives:['発生時期と同時に変わった材料・設備・環境・検査方法がないか確認する。','仮説と逆の条件でも不良が発生していないか、良品側の記録も確認する。'],
+   unknown:['不良数と検査数、発生時刻','仮説の条件が異なる比較対象','材料・設備・環境の実測履歴'],
+   experiment:['通常生産記録から仮説の条件だけが異なる区間を探し、同じ検査基準で不良率を比較する。','比較できる記録がなければ、次の承認済み生産機会に条件と結果を記録し、再現性を確認する。'],
+   hold:['比較数、交絡要因、再現性を確認するまで原因の確定は保留する。','仮説と一致しない結果が出た場合は別の説明を再評価する。']
+  }
+ };
+ const r=rules[kind];
+ return [
+  {title:'この仮説を支持する根拠',items:[...facts.map(s=>'入力事実：'+s),'上記は観察情報です。仮説「'+input.hypothesis+'」との因果関係は未確認です。']},
+  {title:'見落としている反証・別の説明（交絡チェック）',items:r.alternatives},
+  {title:'未確認事項',items:r.unknown},
+  {title:'最小限の確認実験案',items:[...r.experiment,'ライン停止を伴わない記録比較を優先する。条件変更や切替は現場の承認後に行う。']},
+  {title:'判断の保留ライン',items:r.hold}
+ ];
+}
+function inputSnapshot(){return Object.fromEntries(fields.slice(0,3).map(k=>[k,value(k)]))}
+function renderAnalysis(){
+ const root=el('results'); root.replaceChildren();
+ if(!analysis){root.textContent='入力後に分析を実行してください。';return}
+ analysis.forEach((card,i)=>{
+  const section=document.createElement('article');section.className='card';
+  const heading=document.createElement('h3');
+  const index=document.createElement('span');index.className='index';index.textContent=String(i+1).padStart(2,'0');
+  heading.append(index,document.createTextNode(card.title));section.append(heading);
+  const list=document.createElement('ul');
+  if(card.intro){const intro=document.createElement('p');intro.textContent=card.intro;section.append(intro)}
+  if(card.checklist)list.className='checklist';
+  card.items.forEach((s,j)=>{
+   const li=document.createElement('li');
+   if(card.checklist){
+    const label=document.createElement('label'), box=document.createElement('input');
+    box.type='checkbox';box.checked=Boolean(card.checked&&card.checked[j]);
+    box.onchange=()=>{if(!card.checked)card.checked=[];card.checked[j]=box.checked};
+    label.append(box,document.createTextNode(s));li.append(label);
+   }else li.textContent=s;
+   list.append(li);
+  });
+  section.append(list);root.append(section);
+ });
+}
+function runAnalysis(){
+ const input=inputSnapshot();
+ if(!input.problem){notify('対象・不良事象を入力してください。');return false}
+ analysis=mockAnalyze(input);analyzedInput=JSON.stringify(input);
+ renderAnalysis();el('status').textContent='分析済み · 入力内容に基づく確認案';return true;
+}
+function loadSample(i){
+ Object.keys(samples[i]).forEach(k=>el(k).value=samples[i][k]);
+ fields.slice(3).forEach(k=>el(k).value='');runAnalysis();
+}
+function currentRecord(){
+ if(!analysis||analyzedInput!==JSON.stringify(inputSnapshot())){
+  if(!runAnalysis())return null;
+ }
+ return {id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),date:new Date().toISOString(),...Object.fromEntries(fields.map(k=>[k,value(k)])),hypothesisStatus:value('hypothesis')||unsetHypothesis,analysis};
+}
+// 保存失敗時も画面操作と JSON 出力は継続できる。
+function persist(next){
+ try{localStorage.setItem(storageKey,JSON.stringify(next));records=next;return true}
+ catch(e){notify('ブラウザ保存に失敗しました。JSON書き出しをご利用ください。');return false}
+}
+function renderHistory(){
+ const root=el('history');root.replaceChildren();
+ if(!records.length){const p=document.createElement('p');p.className='muted';p.textContent='保存済みの履歴はありません。';root.append(p);return}
+ records.forEach(record=>{
+  const row=document.createElement('div');row.className='entry';
+  const restore=document.createElement('button');restore.className='restore';
+  restore.append(document.createTextNode(record.problem));
+  const date=document.createElement('small');date.textContent=new Date(record.date).toLocaleString('ja-JP')+(record.hypothesis?'':' · '+unsetHypothesis);restore.append(date);
+  restore.onclick=()=>{
+   fields.forEach(k=>el(k).value=record[k]||'');
+   el('sourceMemo').value='';el('extractStatus').textContent='';
+   // 復元後のチェック操作で保存済み履歴を直接変更しない。
+   analysis=JSON.parse(JSON.stringify(record.analysis));analyzedInput=JSON.stringify(inputSnapshot());renderAnalysis();
+   el('status').textContent='履歴を復元しました';notify('履歴を復元しました。');
+  };
+  const del=document.createElement('button');del.className='delete';del.textContent='削除';
+  del.onclick=()=>{if(confirm('この履歴を削除しますか？')&&persist(records.filter(r=>r.id!==record.id))){renderHistory();notify('履歴を削除しました。')}};
+  row.append(restore,del);root.append(row);
+ });
+}
+function markdown(r){
+ return ['# 品質検証レポート','## 対象・不良事象',r.problem,'## 仮説',r.hypothesis||unsetHypothesis,'## 事実',r.facts||'未記入','## モック分析',...r.analysis.flatMap(c=>['### '+c.title,...(c.intro?[c.intro]:[]),...c.items.map((s,i)=>c.checklist?'- ['+(c.checked&&c.checked[i]?'x':' ')+'] '+s:'- '+s)]),'## 検証結果',r.resultMemo||'未記入','## 対策と効果指標',r.actionMemo||'未記入','## 再利用の適用条件',r.conditions||'未記入'].join('\n\n');
+}
+el('feedbackLink').setAttribute('href',feedbackUrl);
+el('feedbackLink').onclick=e=>{
+ if(feedbackUrl==='#'){e.preventDefault();el('feedbackStatus').textContent=' — フィードバック先は未設定です。社内の担当者へお伝えください。'}
+};
+el('memoExample').onclick=()=>{el('sourceMemo').value=exampleMemo;el('extractStatus').textContent='メモ例を入力しました。'};
+el('extractMemo').onclick=()=>{
+ const text=value('sourceMemo');
+ if(!text){el('extractStatus').textContent='メモを貼り付けてください。';return}
+ const extracted=extractForm(text);
+ Object.keys(extracted).forEach(k=>el(k).value=extracted[k]);
+ el('extractStatus').textContent='抽出案を反映しました。事実と推測が混ざっていないか確認・修正してください。';
+ el('status').textContent='入力が変更されました。分析ボタンで更新できます。';
+};
+el('analyze').onclick=runAnalysis;
+document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>loadSample(Number(b.dataset.sample)));
+fields.slice(0,3).forEach(k=>el(k).addEventListener('input',()=>{
+ el('status').textContent='入力が変更されました。分析ボタンで更新できます。';
+}));
+el('save').onclick=()=>{const r=currentRecord();if(r&&persist([r,...records])){renderHistory();notify('ブラウザに保存しました。')}};
+el('export').onclick=()=>{
+ const r=currentRecord();if(!r)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='quality-verification-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+el('copy').onclick=async()=>{
+ const r=currentRecord();if(!r)return;
+ const content=markdown(r);
+ try{await navigator.clipboard.writeText(content);notify('報告書用Markdownをコピーしました。')}
+ catch(e){
+  // file:// で Clipboard API が使えない場合の代替。
+  const temp=document.createElement('textarea');temp.value=content;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(err){}temp.remove();
+  if(ok)notify('報告書用Markdownをコピーしました。');
+  else{const dialog=document.createElement('dialog');const area=document.createElement('textarea');area.value=content;area.rows=16;area.cols=45;const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>{dialog.close();dialog.remove()};dialog.append(area,close);document.body.append(dialog);dialog.showModal();area.select();notify('自動コピーできません。表示内容を手動でコピーしてください。')}
+ }
+};
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))records=saved.filter(r=>r&&r.id&&Array.isArray(r.analysis))}catch(e){notify('保存済み履歴を読み込めませんでした。')}
+renderHistory();loadSample(0);
+</script>
+</body>
+</html>
