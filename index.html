@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>品質検証ワークスペース</title>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5XH672HJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <style>
 :root{--bg:#f3f5f7;--paper:#fff;--ink:#202d3d;--muted:#566579;--line:#dce2e9;--navy:#193554;--blue:#285f94;--pale:#eaf2fa;--radius:12px}
 *{box-sizing:border-box}
@@ -59,6 +65,11 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .extract-status{font-size:12px;color:var(--blue);margin-top:7px}
 footer{padding:18px 0;color:var(--muted);font-size:12px}
 footer a{color:var(--blue);text-underline-offset:3px}
+.feedback-link{display:inline-block;border:1px solid #b9c9d9;border-radius:7px;padding:7px 12px;font-size:13px;font-weight:600;text-decoration:none;background:white;color:var(--navy)}
+.feedback-link:hover{background:var(--pale)}
+header .feedback-link{background:transparent;color:#e4eef8;border-color:#7794b0}
+header .feedback-link:hover{background:#294c70}
+.header-inner{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .checklist{list-style:none;padding:0}
 .checklist label{display:flex;align-items:flex-start;gap:8px;font-weight:400;margin:5px 0}
 .checklist input{width:auto;margin-top:6px;accent-color:var(--blue)}
@@ -67,7 +78,8 @@ footer a{color:var(--blue);text-underline-offset:3px}
 </style>
 </head>
 <body>
-<header><div class="brand">QUALITY ENGINEERING</div><h1>品質検証ワークスペース</h1><p>不良原因の仮説を整理し、反証・確認実験・検証履歴につなげる</p></header>
+<header><div class="header-inner"><div><div class="brand">QUALITY ENGINEERING</div><h1>品質検証ワークスペース</h1><p>不良原因の仮説を整理し、反証・確認実験・検証履歴につなげる</p></div>
+<a class="feedback-link" data-feedback href="#" target="_blank" rel="noopener noreferrer">1分で送れるフィードバック ↗</a></div></header>
 <main>
 <nav class="steps" aria-label="作業ステップ">
 <div class="step"><span class="num">1</span>問題と仮説の入力</div>
@@ -129,20 +141,29 @@ footer a{color:var(--blue);text-underline-offset:3px}
 </div>
 <footer>
 <p>実験・対策は社内承認を得たうえで、現場の承認済み条件内で実施してください。</p>
-<a id="feedbackLink" href="#">フィードバック</a>
-<span id="feedbackStatus" role="status"></span>
+<a class="feedback-link" data-feedback href="#" target="_blank" rel="noopener noreferrer">使いにくさ・改善案を送る ↗</a>
 </footer>
 </main>
 <div id="toast" role="status" hidden></div>
+<!--
+Googleフォーム作成メモ（回答目安 30〜60秒）
+1. あなたの立場を教えてください。（単一選択）
+   品質管理・品質保証／製造技術・生産技術・設備保全／工場管理・その他製造業／製造業以外・調査中
+2. 試した機能を教えてください。（複数選択）
+   サンプルケース／自分のケース・メモ入力／仮説空欄での実行／保存・書き出し・コピー
+3. 業務への当てはまり具合はどの程度ですか。（1〜5の均等目盛）
+   1＝当てはまらない、5＝非常に当てはまる
+4. 使いにくかった点・試したい場面を教えてください。（自由記述・任意）
+-->
 <script>
+// フォーム公開後、この1か所を実際の URL に変更する。未設定時は遷移しない。
+const feedbackUrl = 'https://forms.gle/jYiKXQ5gJEVYwcMh9';
 // ケースを追加する際は入力例と分析ルールを拡張する。
 const samples = [
  {problem:'製品Aのボス部ヒケ',hypothesis:'材料ロットの切替による収縮特性の変化がヒケに影響している。',facts:'・材料ロット切替直後から不良率が1.2%→4.5%に上昇\n・不良は製品Aのボス部に集中\n・成形条件の設定値は変更していない'},
  {problem:'製品Bのバリ',hypothesis:'2号機の型締め状態のばらつきがバリに影響している。',facts:'・2号機のみでバリが発生\n・金型清掃直後は改善したが再発\n・他号機では同様の発生を確認していない'}
 ];
 const fields = ['problem','hypothesis','facts','resultMemo','actionMemo','conditions'];
-// 公開時に社内フォーム等の URL に差し替える。
-const feedbackUrl = '#';
 const unsetHypothesis = '未設定（事実整理から開始）';
 const exampleMemo = '件名：製品Aのボス部ヒケ\n・材料ロット切替直後から不良率が1.2%→4.5%に上昇\n・成形条件の設定値は変更していない\n仮説：材料ロットの違いが収縮に影響した可能性がある。';
 const el = id => document.getElementById(id);
@@ -299,10 +320,19 @@ function renderHistory(){
 function markdown(r){
  return ['# 品質検証レポート','## 対象・不良事象',r.problem,'## 仮説',r.hypothesis||unsetHypothesis,'## 事実',r.facts||'未記入','## モック分析',...r.analysis.flatMap(c=>['### '+c.title,...(c.intro?[c.intro]:[]),...c.items.map((s,i)=>c.checklist?'- ['+(c.checked&&c.checked[i]?'x':' ')+'] '+s:'- '+s)]),'## 検証結果',r.resultMemo||'未記入','## 対策と効果指標',r.actionMemo||'未記入','## 再利用の適用条件',r.conditions||'未記入'].join('\n\n');
 }
-el('feedbackLink').setAttribute('href',feedbackUrl);
-el('feedbackLink').onclick=e=>{
- if(feedbackUrl==='#'){e.preventDefault();el('feedbackStatus').textContent=' — フィードバック先は未設定です。社内の担当者へお伝えください。'}
-};
+// 未設定・ダミー URL への誤遷移を防ぐ。
+function feedbackReady(url){
+ try{
+  const parsed=new URL(url);
+  return parsed.protocol==='https:' && !/xxxxxxxx|YOUR[_-]?|example\.(com|org|net)|placeholder|dummy/i.test(url);
+ }catch(e){return false}
+}
+document.querySelectorAll('[data-feedback]').forEach(link=>{
+ if(feedbackReady(feedbackUrl))link.href=feedbackUrl;
+ link.onclick=e=>{
+  if(!feedbackReady(feedbackUrl)){e.preventDefault();notify('フィードバックは準備中です。')}
+ };
+});
 el('memoExample').onclick=()=>{el('sourceMemo').value=exampleMemo;el('extractStatus').textContent='メモ例を入力しました。'};
 el('extractMemo').onclick=()=>{
  const text=value('sourceMemo');
